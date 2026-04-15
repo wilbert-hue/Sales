@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams
     const valuePath = searchParams.get('valuePath') || 'data/value.json'
-    const volumePath = searchParams.get('volumePath') || 'data/volume.json'
+    const volumePath = searchParams.get('volumePath') || null
     const segmentationPath = searchParams.get('segmentationPath') || 'data/segmentation_analysis.json'
     
     const currentDir = process.cwd()

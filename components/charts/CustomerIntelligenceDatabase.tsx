@@ -2,59 +2,41 @@
 
 import { useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
+import { proposition1Data, proposition2Data, proposition3Data } from '@/lib/customer-database-data'
 
-// Sample data matching the Sales Training Market Excel structure
-const sampleRows = Array.from({ length: 15 }, (_, i) => ({
-  sNo: i + 1,
-  customerName: i < 14 ? `Customer ${i + 1}` : 'Customer N',
-  businessOverview: 'xx',
-  industryVertical: 'xx',
-  totalAnnualRevenue: 'xx',
-  customerSizeScale: 'xx',
-  keyContactPerson: 'xx',
-  designationRole: 'xx',
-  emailAddress: 'xx',
-  phoneWhatsApp: 'xx',
-  linkedInProfile: 'xx',
-  websiteUrl: 'xx',
-  // Proposition 2 fields
-  keyBuyingCriteria: 'xx',
-  keyPainPoints: 'xx',
-  upcomingTriggers: 'xx',
-  budgetOwnership: 'xx',
-  procurementModel: 'xx',
-  preferredEngagementType: 'xx',
-  // Proposition 3 fields
-  preferredSolutionType: 'xx',
-  preferredDeploymentModel: 'xx',
-  performanceExpectations: 'xx',
-  customerBenchmarkingSummary: 'xx',
-  additionalComments: 'xx',
-}))
+
+
 
 interface PropositionProps {
   title: string
+  badge: string
+  badgeColor: string
+  columnCount: number
   isOpen: boolean
   onToggle: () => void
   children: React.ReactNode
 }
 
-function Proposition({ title, isOpen, onToggle, children }: PropositionProps) {
+function Proposition({ title, badge, badgeColor, columnCount, isOpen, onToggle, children }: PropositionProps) {
   return (
-    <div className="border border-gray-200 rounded-lg mb-4">
+    <div className="border border-gray-200 rounded-lg mb-4 overflow-hidden">
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between px-6 py-4 bg-white hover:bg-gray-50 rounded-lg transition-colors"
+        className="w-full flex items-center justify-between px-6 py-4 bg-gray-50 hover:bg-gray-100 transition-colors"
       >
-        <span className="text-lg font-semibold text-black">{title}</span>
+        <div className="flex items-center gap-3">
+          <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeColor}`}>{badge}</span>
+          <span className="text-base font-semibold text-black">{title}</span>
+          <span className="text-xs text-gray-400 font-normal">{columnCount} columns · 15 customers</span>
+        </div>
         {isOpen ? (
-          <ChevronUp className="h-5 w-5 text-gray-500" />
+          <ChevronUp className="h-5 w-5 text-gray-500 flex-shrink-0" />
         ) : (
-          <ChevronDown className="h-5 w-5 text-gray-500" />
+          <ChevronDown className="h-5 w-5 text-gray-500 flex-shrink-0" />
         )}
       </button>
       {isOpen && (
-        <div className="px-2 pb-4 bg-white rounded-b-lg">
+        <div className="px-2 pb-4 bg-white">
           {children}
         </div>
       )}
@@ -68,10 +50,19 @@ interface CustomerIntelligenceDatabaseProps {
 }
 
 export default function CustomerIntelligenceDatabase({ title }: CustomerIntelligenceDatabaseProps) {
-  const [openProposition, setOpenProposition] = useState<number | null>(1)
+  const [openPropositions, setOpenPropositions] = useState<Set<number>>(new Set([1, 2, 3]))
 
   const toggleProposition = (num: number) => {
-    setOpenProposition(openProposition === num ? null : num)
+    setOpenPropositions(prev => {
+      const next = new Set(prev)
+      next.has(num) ? next.delete(num) : next.add(num)
+      return next
+    })
+  }
+
+  const cell = (val: string | number | undefined) => {
+    const s = val !== undefined && val !== '' ? String(val) : ''
+    return s || <span className="text-gray-300">—</span>
   }
 
   const renderProposition1Table = () => (
@@ -102,20 +93,20 @@ export default function CustomerIntelligenceDatabase({ title }: CustomerIntellig
           </tr>
         </thead>
         <tbody>
-          {sampleRows.map((row, index) => (
+          {proposition1Data.map((row, index) => (
             <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
               <td className="border border-gray-300 px-3 py-2 text-sm text-black text-center">{row.sNo}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.customerName}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.businessOverview}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.industryVertical}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.totalAnnualRevenue}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.customerSizeScale}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.keyContactPerson}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.designationRole}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.emailAddress}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.phoneWhatsApp}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.linkedInProfile}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.websiteUrl}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black font-medium">{row.customerName}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.businessOverview)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.industryVertical)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.totalAnnualRevenue)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.customerSizeScale)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.keyContactPerson)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.designationRole)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.emailAddress)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.phoneWhatsApp)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.linkedInProfile)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.websiteUrl)}</td>
             </tr>
           ))}
         </tbody>
@@ -163,26 +154,26 @@ export default function CustomerIntelligenceDatabase({ title }: CustomerIntellig
           </tr>
         </thead>
         <tbody>
-          {sampleRows.map((row, index) => (
+          {proposition2Data.map((row, index) => (
             <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
               <td className="border border-gray-300 px-3 py-2 text-sm text-black text-center">{row.sNo}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.customerName}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.businessOverview}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.industryVertical}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.totalAnnualRevenue}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.customerSizeScale}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.keyContactPerson}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.designationRole}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.emailAddress}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.phoneWhatsApp}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.linkedInProfile}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.websiteUrl}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.keyBuyingCriteria}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.keyPainPoints}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.upcomingTriggers}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.budgetOwnership}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.procurementModel}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.preferredEngagementType}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black font-medium">{row.customerName}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.businessOverview)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.industryVertical)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.totalAnnualRevenue)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.customerSizeScale)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.keyContactPerson)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.designationRole)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.emailAddress)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.phoneWhatsApp)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.linkedInProfile)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.websiteUrl)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.keyBuyingCriteria)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.keyPainPoints)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.upcomingTriggers)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.budgetOwnership)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.procurementModel)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.preferredEngagementType)}</td>
             </tr>
           ))}
         </tbody>
@@ -241,31 +232,31 @@ export default function CustomerIntelligenceDatabase({ title }: CustomerIntellig
           </tr>
         </thead>
         <tbody>
-          {sampleRows.map((row, index) => (
+          {proposition3Data.map((row, index) => (
             <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
               <td className="border border-gray-300 px-3 py-2 text-sm text-black text-center">{row.sNo}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.customerName}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.businessOverview}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.industryVertical}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.totalAnnualRevenue}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.customerSizeScale}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.keyContactPerson}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.designationRole}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.emailAddress}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.phoneWhatsApp}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.linkedInProfile}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.websiteUrl}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.keyBuyingCriteria}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.keyPainPoints}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.upcomingTriggers}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.budgetOwnership}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.procurementModel}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.preferredEngagementType}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.preferredSolutionType}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.preferredDeploymentModel}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.performanceExpectations}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.customerBenchmarkingSummary}</td>
-              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{row.additionalComments}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black font-medium">{row.customerName}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.businessOverview)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.industryVertical)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.totalAnnualRevenue)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.customerSizeScale)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.keyContactPerson)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.designationRole)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.emailAddress)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.phoneWhatsApp)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.linkedInProfile)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.websiteUrl)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.keyBuyingCriteria)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.keyPainPoints)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.upcomingTriggers)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.budgetOwnership)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.procurementModel)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.preferredEngagementType)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.preferredSolutionType)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.preferredDeploymentModel)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.performanceExpectations)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.customerBenchmarkingSummary)}</td>
+              <td className="border border-gray-300 px-3 py-2 text-sm text-black">{cell(row.additionalComments)}</td>
             </tr>
           ))}
         </tbody>
@@ -275,12 +266,18 @@ export default function CustomerIntelligenceDatabase({ title }: CustomerIntellig
 
   return (
     <div className="w-full">
-      <h2 className="text-xl font-bold text-black mb-2">Customer Intelligence Database</h2>
-      <p className="text-sm text-gray-600 mb-6">North America & Europe Sales Training Market - Verified directory and insight on customers</p>
+      <div className="mb-6">
+        <h2 className="text-xl font-bold text-black mb-1">Customer Intelligence Database</h2>
+        <p className="text-sm text-gray-600">North America &amp; Europe Sales Training Market</p>
+        <p className="text-xs text-gray-400 mt-0.5">Verified directory and insight on customers &mdash; 3 proposition tiers</p>
+      </div>
 
       <Proposition
         title="Proposition 1 - Basic"
-        isOpen={openProposition === 1}
+        badge="Basic"
+        badgeColor="bg-blue-100 text-blue-700"
+        columnCount={12}
+        isOpen={openPropositions.has(1)}
         onToggle={() => toggleProposition(1)}
       >
         {renderProposition1Table()}
@@ -288,7 +285,10 @@ export default function CustomerIntelligenceDatabase({ title }: CustomerIntellig
 
       <Proposition
         title="Proposition 2 - Advance"
-        isOpen={openProposition === 2}
+        badge="Advance"
+        badgeColor="bg-green-100 text-green-700"
+        columnCount={18}
+        isOpen={openPropositions.has(2)}
         onToggle={() => toggleProposition(2)}
       >
         {renderProposition2Table()}
@@ -296,7 +296,10 @@ export default function CustomerIntelligenceDatabase({ title }: CustomerIntellig
 
       <Proposition
         title="Proposition 3 - Premium"
-        isOpen={openProposition === 3}
+        badge="Premium"
+        badgeColor="bg-purple-100 text-purple-700"
+        columnCount={23}
+        isOpen={openPropositions.has(3)}
         onToggle={() => toggleProposition(3)}
       >
         {renderProposition3Table()}

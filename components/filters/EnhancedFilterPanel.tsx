@@ -261,35 +261,6 @@ export function EnhancedFilterPanel() {
 
   return (
     <div className="bg-white rounded-lg shadow-sm p-2.5 space-y-2">
-      {/* Data Type Selection */}
-      <div>
-        <label className="text-xs font-medium text-black uppercase">
-          Data Type
-        </label>
-        <div className="flex gap-1 mt-1">
-          <button
-            onClick={() => updateFilters({ dataType: 'value' })}
-            className={`flex-1 px-3 py-1.5 text-sm rounded ${
-              filters.dataType === 'value'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-black hover:bg-gray-200'
-            }`}
-          >
-            Value
-          </button>
-          <button
-            onClick={() => updateFilters({ dataType: 'volume' })}
-            className={`flex-1 px-3 py-1.5 text-sm rounded ${
-              filters.dataType === 'volume'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-black hover:bg-gray-200'
-            }`}
-          >
-            Volume
-          </button>
-        </div>
-      </div>
-
       {/* View Mode */}
       <div>
         <label className="text-xs font-medium text-black uppercase">
@@ -548,7 +519,7 @@ export function EnhancedFilterPanel() {
             <div>📍 {filters.geographies.length} geographies</div>
             <div>📊 {selectedSegments.length} segments from {new Set(selectedSegments.map(s => s.type)).size} types</div>
             <div>📅 Years: {filters.yearRange[0]} - {filters.yearRange[1]}</div>
-            <div>📈 Data: {filters.dataType}</div>
+            <div>📈 Data: Value (US$ Million)</div>
             <div>🔢 Level: Auto (based on selected segments)</div>
           </div>
         </div>

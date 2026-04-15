@@ -104,7 +104,7 @@ export default function DashboardPage() {
         setLoading(true)
         
         // Fetch data from API with default paths
-        const response = await fetch('/api/process-data?valuePath=data/value.json&volumePath=data/volume.json&segmentationPath=data/segmentation_analysis.json')
+        const response = await fetch('/api/process-data?valuePath=data/value.json&segmentationPath=data/segmentation_analysis.json')
         
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}))
